@@ -6,6 +6,7 @@ import {
 	IRequestOptions,
 	PaginationOptions,
 } from 'n8n-workflow';
+import { handlePaperlessError, createEnhancedError } from '../shared/errorHandler';
 
 export async function apiRequest(
 	this: IExecuteFunctions | ILoadOptionsFunctions,
@@ -36,13 +37,35 @@ export async function apiRequest(
 		options.body = undefined;
 	}
 
-	return this.helpers.requestWithAuthentication.call(
-		this,
-		'paperlessApi',
-		options,
-		undefined,
-		itemIndex,
-	);
+	try {
+		return await this.helpers.requestWithAuthentication.call(
+			this,
+			'paperlessApi',
+			options,
+			undefined,
+			itemIndex,
+		);
+	} catch (error) {
+		// Enhanced error handling for better debugging - only for IExecuteFunctions
+		if ('getInputData' in this && 'getNodeParameter' in this) {
+			const resource = this.getNodeParameter('resource', itemIndex, 'unknown') as string;
+			const operation = this.getNodeParameter('operation', itemIndex, 'unknown') as string;
+
+			const detailedError = await handlePaperlessError.call(
+				this as IExecuteFunctions,
+				error,
+				operation,
+				resource,
+				endpoint,
+				itemIndex,
+			);
+
+			throw createEnhancedError(detailedError);
+		}
+
+		// Fallback to original error if we can't enhance it
+		throw error;
+	}
 }
 
 export async function apiRequestPaginated(
@@ -82,11 +105,33 @@ export async function apiRequestPaginated(
 		requestInterval: 100,
 	};
 
-	return this.helpers.requestWithAuthenticationPaginated.call(
-		this,
-		options,
-		itemIndex, // NOTE: This is the index of the item in the items array... so we will only ever have one item
-		paginationOptions,
-		'paperlessApi',
-	);
+	try {
+		return await this.helpers.requestWithAuthenticationPaginated.call(
+			this,
+			options,
+			itemIndex, // NOTE: This is the index of the item in the items array... so we will only ever have one item
+			paginationOptions,
+			'paperlessApi',
+		);
+	} catch (error) {
+		// Enhanced error handling for better debugging - only for IExecuteFunctions
+		if ('getInputData' in this && 'getNodeParameter' in this) {
+			const resource = this.getNodeParameter('resource', itemIndex, 'unknown') as string;
+			const operation = this.getNodeParameter('operation', itemIndex, 'unknown') as string;
+
+			const detailedError = await handlePaperlessError.call(
+				this as IExecuteFunctions,
+				error,
+				operation,
+				resource,
+				endpoint,
+				itemIndex,
+			);
+
+			throw createEnhancedError(detailedError);
+		}
+
+		// Fallback to original error if we can't enhance it
+		throw error;
+	}
 }

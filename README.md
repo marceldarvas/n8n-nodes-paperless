@@ -20,6 +20,7 @@ Paperless-ngx is a document management system that transforms your physical docu
 
 [Installation](#installation)  
 [Operations](#operations)  
+[Recent Improvements](#recent-improvements)  
 [Credentials](#credentials)  
 [Compatibility](#compatibility)  
 [Resources](#resources)
@@ -86,6 +87,26 @@ The node supports the following resources and operations:
 ### Task
 
 - Get a task
+
+## Recent Improvements
+
+### Enhanced Error Handling and Authentication
+
+This version includes significant improvements to error handling and debugging capabilities, inspired by the `baruchiro/n8n-nodes-paperless-ngx` repository:
+
+**🔧 Enhanced Error Messages**: When operations fail, you'll now receive detailed error information including:
+- Specific operation and resource that failed
+- Complete API endpoint URLs for debugging  
+- Credential validation status (whether URL and token are properly configured)
+- Enhanced context for faster troubleshooting
+
+**🛡️ Improved Authentication**: Better credential handling with descriptive help text and validation feedback.
+
+**🔄 Workflow Integration**: Full support for n8n's "Continue on Fail" option with structured error data for robust automation workflows.
+
+**📋 Better Debugging**: Detailed error context helps quickly identify configuration issues, network problems, or API endpoint errors.
+
+For complete details on the improvements, see [IMPROVEMENTS.md](./IMPROVEMENTS.md).
 
 ## AI Tools
 

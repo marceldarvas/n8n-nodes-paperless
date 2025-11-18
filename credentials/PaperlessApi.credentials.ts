@@ -13,6 +13,7 @@ export class PaperlessApi implements ICredentialType {
 			required: true,
 			type: 'string',
 			validateType: 'url',
+			description: 'The base URL of your Paperless-ngx instance API (e.g., http://localhost:8000/api)',
 		},
 		{
 			name: 'apiKey',
@@ -21,6 +22,7 @@ export class PaperlessApi implements ICredentialType {
 			required: true,
 			type: 'string',
 			typeOptions: { password: true },
+			description: 'The authentication token for Paperless-ngx API. You can generate this in your user settings.',
 		},
 	];
 

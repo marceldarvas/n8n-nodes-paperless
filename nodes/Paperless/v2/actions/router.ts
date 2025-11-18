@@ -1,5 +1,6 @@
 import { IExecuteFunctions, INodeExecutionData, NodeOperationError } from 'n8n-workflow';
 import type { PaperlessType } from './node.type';
+import { handlePaperlessError, createEnhancedError } from '../shared/errorHandler';
 
 import * as asn from './asn/asn.resource';
 import * as correspondent from './correspondent/correspondent.resource';
@@ -61,9 +62,39 @@ export async function router(this: IExecuteFunctions): Promise<INodeExecutionDat
 					);
 			}
 		} catch (error) {
+			// Handle specific Paperless-ngx error patterns
 			if (error.description?.includes('cannot accept the provided value')) {
 				error.description += ". Consider using 'Typecast' option";
 			}
+
+			// If this is not already an enhanced error, try to enhance it
+			if (!error.message?.includes('Paperless-ngx API Error:')) {
+				try {
+					const detailedError = await handlePaperlessError.call(
+						this,
+						error,
+						paperlessNodeData.operation,
+						paperlessNodeData.resource,
+						'unknown',
+						itemIndex,
+					);
+
+					// If continueOnFail is enabled, return error in data format
+					if (this.continueOnFail()) {
+						returnData.push({
+							json: { error: detailedError },
+							pairedItem: { item: itemIndex },
+						});
+						continue;
+					}
+
+					throw createEnhancedError(detailedError);
+				} catch (enhanceError) {
+					// If enhancement fails, use original error
+					throw error;
+				}
+			}
+
 			throw error;
 		}
 	}
