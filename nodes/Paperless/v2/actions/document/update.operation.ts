@@ -320,6 +320,13 @@ export const description: INodeProperties[] = [
 				},
 			},
 			{
+				displayName: 'Append Tags',
+				name: 'appendTags',
+				default: false,
+				description: 'Whether to append/merge the new tags with existing tags instead of replacing them. When enabled, existing tags will be preserved and new tags will be added (with automatic deduplication).',
+				type: 'boolean',
+			},
+			{
 				displayName: 'Title',
 				name: 'title',
 				default: '',
@@ -339,6 +346,20 @@ export async function execute(
 
 	const updateFields = this.getNodeParameter('update_fields', itemIndex, {}) as any;
 
+	// Extract new tags if provided
+	let tags = updateFields.tags?.values.map((tag: any) => tag.tag.value);
+
+	// Handle tag appending/merging
+	const appendTags = updateFields.appendTags === true;
+	if (appendTags && tags && tags.length > 0) {
+		// Fetch the current document to get existing tags
+		const currentDocument = (await apiRequest.call(this, itemIndex, 'GET', endpoint)) as any;
+		const existingTags = currentDocument.tags || [];
+
+		// Merge new tags with existing tags and deduplicate
+		tags = [...new Set([...existingTags, ...tags])];
+	}
+
 	const body = {
 		archive_serial_number: updateFields.archive_serial_number,
 		correspondent: updateFields.correspondent?.value,
@@ -349,7 +370,7 @@ export async function execute(
 		})),
 		document_type: updateFields.document_type?.value,
 		storage_path: updateFields.storage_path?.value,
-		tags: updateFields.tags?.values.map((tag: any) => tag.tag.value),
+		tags: tags,
 		title: updateFields.title,
 	};
 
